@@ -33,3 +33,4 @@ left unfinished. Append as you go; a line or two per entry is right.
 - [api] Response is column-oriented (`weeks[]` + `allocated[]` per person, same order) — small payload, grid indexes by position. Hours sent as JSON numbers (numeric cast to float8 only at output).
 - [api] Checked GET /api/capacity?from=2025-12-29&to=2026-01-16 → snapped to 2025-12-29..2026-01-18, Ana 40/0/30, Bo 0/32/8, Cem 0/4/12, Dee 0/45/40, Eli 0/20/0 — matches. Missing/invalid date, from>to, >2y → 400 with {"error"}. Single day 2026-01-01 → that one week.
 - [data] Seed also has non-Latin names (e.g. 김민준) which sort last under en_US.utf8 — fine, noted.
+- [api] Go tests (dates_test.go): snapToWeek incl. New Year and Sunday/Monday edges, weekStarts count, parseRange rejects missing/invalid/reversed/>2y. (go vet + go test ./... pass in the api image.)
