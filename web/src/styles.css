@@ -30,3 +30,105 @@ td {
   padding: 0.5rem 0.75rem;
   text-align: left;
 }
+
+/* --- Capacity grid --- */
+
+.status {
+  padding: 1rem 0;
+}
+
+.status-error {
+  color: #b42318;
+}
+
+/* Scroll inside the page so the header row and name column can stay put. */
+.grid-scroll {
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.grid th,
+.grid td {
+  white-space: nowrap;
+}
+
+.grid thead th,
+.grid thead td {
+  position: sticky;
+  background: Canvas;
+  z-index: 1;
+}
+
+.grid thead tr:first-child > * {
+  top: 0;
+}
+
+/* Second header row (over-allocated counts) sits below the first. */
+.grid thead tr.summary > * {
+  top: 2.3rem;
+}
+
+.grid tbody th {
+  position: sticky;
+  left: 0;
+  background: Canvas;
+  font-weight: normal;
+}
+
+.cell {
+  text-align: right;
+}
+
+/* Status is shown with colour AND text: red + "+N over", never colour alone. */
+.over {
+  color: #b42318;
+  background: color-mix(in srgb, #f04438 14%, Canvas);
+  font-weight: 600;
+}
+
+.full {
+  /* neutral: full is the goal, not a warning */
+}
+
+.under {
+  opacity: 0.55;
+}
+
+.over-by {
+  font-size: 0.85em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.range-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.capacity-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.capacity-input input {
+  width: 5.5rem;
+  font: inherit;
+}
+
+.save-error {
+  color: #b42318;
+  font-size: 0.85em;
+  white-space: normal;
+  max-width: 18rem;
+}
