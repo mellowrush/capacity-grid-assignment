@@ -18,3 +18,18 @@ left unfinished. Append as you go; a line or two per entry is right.
 - [data] No holidays modelled — 1 Jan 2026 counts as a working day (Ana's 40h wk 29 Dec includes it). Assumed out of scope.
 - [data] Seed spans 2025-06-02 → 2027-01-03; 500 people, 12 projects; no zero/negative hours, no end < start, no duplicate names. 160 names are non-ASCII (Ö, Þ, Ø) — name sort order depends on DB collation.
 - [data] Known-good numbers for 2025-12-29 → 2026-01-16 (weekdays only) match CLAUDE.local.md §3 exactly: Ana 40/0/30, Bo 0/32/8, Cem 0/4/12, Dee 0/45/40, Eli 0/20/0. (Ad-hoc generate_series query in psql.)
+
+## Spec gaps decided (before coding)
+
+- [api] Sort people by name then id, using the DB's default collation (en_US.utf8, so Ö/Þ sort after Z) — predictable and no extra code; id breaks ties.
+- [web] Date inputs keep what the user picked; a caption shows the whole-week range the API actually returned (snapped Mon→Sun) — rewriting the inputs under the user is surprising, hiding the snap is dishonest.
+- [web] ←/→ shift the window by exactly one week, keeping its length.
+- [api] No pagination: one response for the whole range, capped at 2 years (~105 weeks); 500 people × 105 weeks ≈ 52k numbers, column-oriented JSON keeps it small. Pagination/virtualisation deferred for thousands of people.
+- [api] weeklyHours accepts 0–168 in steps of 0.25 (e.g. 37.5, 32.25); anything else → 400.
+- [data] Holidays not modelled: no location/calendar data, and the team looks multinational, so a single holiday calendar would be wrong for someone. Deferred; 1 Jan counts as a working day.
+
+## API
+- [api] Capacity SQL merges the 15 split rows into one row per allocation *before* expanding to days, and clips allocations to the range first — 15× fewer rows to expand, DB only touches what's shown. (Full seed range, 83 weeks × 500 people: ~195 ms locally.)
+- [api] Response is column-oriented (`weeks[]` + `allocated[]` per person, same order) — small payload, grid indexes by position. Hours sent as JSON numbers (numeric cast to float8 only at output).
+- [api] Checked GET /api/capacity?from=2025-12-29&to=2026-01-16 → snapped to 2025-12-29..2026-01-18, Ana 40/0/30, Bo 0/32/8, Cem 0/4/12, Dee 0/45/40, Eli 0/20/0 — matches. Missing/invalid date, from>to, >2y → 400 with {"error"}. Single day 2026-01-01 → that one week.
+- [data] Seed also has non-Latin names (e.g. 김민준) which sort last under en_US.utf8 — fine, noted.
