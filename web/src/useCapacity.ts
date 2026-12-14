@@ -1,7 +1,8 @@
 // useCapacity.ts — loads GET /api/capacity for a range and tracks
-// loading / error / ready state. Used by CapacityGrid.tsx.
+// loading / error / ready state, plus updatePerson for editing weekly hours.
+// Used by CapacityGrid.tsx.
 import { useCallback, useEffect, useState } from 'react'
-import { fetchCapacity, type CapacityResponse } from './api'
+import { fetchCapacity, updatePerson as patchPerson, type CapacityResponse } from './api'
 
 export type CapacityState =
   | { status: 'loading' }
@@ -32,5 +33,21 @@ export function useCapacity(from: string, to: string) {
 
   const reload = useCallback(() => setReloadCount((count) => count + 1), [])
 
-  return { state, reload }
+  // updatePerson saves new weekly hours, then patches just that person from the
+  // server's response. Allocations don't change when capacity does, so there is
+  // nothing else to refetch; the cells recompute over/full/under from weeklyHours.
+  // Nothing changes on screen until the server confirms (no optimistic update),
+  // and on failure the error is re-thrown for the row to show.
+  const updatePerson = useCallback(async (id: number, weeklyHours: number) => {
+    const saved = await patchPerson(id, weeklyHours)
+    setState((current) => {
+      if (current.status !== 'ready') return current
+      const people = current.data.people.map((person) =>
+        person.id === saved.id ? { ...person, weeklyHours: saved.weeklyHours } : person,
+      )
+      return { status: 'ready', data: { ...current.data, people } }
+    })
+  }, [])
+
+  return { state, reload, updatePerson }
 }

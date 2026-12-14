@@ -3,6 +3,7 @@
 // colour AND text ("+5 over"), never colour alone. Data comes from useCapacity.
 import type { PersonCapacity } from './api'
 import { allocationStatus, formatHours } from './allocation'
+import { CapacityInput } from './CapacityInput'
 import { formatWeekLabel } from './dates'
 import { useCapacity } from './useCapacity'
 
@@ -12,7 +13,7 @@ type Props = {
 }
 
 export function CapacityGrid({ from, to }: Props) {
-  const { state, reload } = useCapacity(from, to)
+  const { state, reload, updatePerson } = useCapacity(from, to)
 
   if (state.status === 'loading') {
     return (
@@ -63,7 +64,13 @@ export function CapacityGrid({ from, to }: Props) {
             {people.map((person) => (
               <tr key={person.id}>
                 <th scope="row">{person.name}</th>
-                <td>{formatHours(person.weeklyHours)}</td>
+                <td>
+                  <CapacityInput
+                    name={person.name}
+                    weeklyHours={person.weeklyHours}
+                    onSave={(hours) => updatePerson(person.id, hours)}
+                  />
+                </td>
                 {person.allocated.map((hours, index) => (
                   <HoursCell key={weeks[index]} allocated={hours} capacity={person.weeklyHours} />
                 ))}
