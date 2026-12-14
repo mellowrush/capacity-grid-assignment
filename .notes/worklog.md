@@ -55,3 +55,13 @@ left unfinished. Append as you go; a line or two per entry is right.
 - [web] Vitest (26 tests): dates.ts across the New Year in UTC, UTC+2, UTC+14, UTC−10 (each asserts the TZ really applied); over/full/under edges incl. 0 capacity; grid save success (row patched, no second GET) and failure (old value stays, server message shown, typed value kept, Retry), plus client validation sending no PATCH. (`npm test` + `tsc --noEmit` pass.)
 - [web] Mutation check: swapping getUTCDay→getDay and `>`→`>=` makes 3 tests fail, so the tests guard the two rules they're for.
 - [web] Used vi.stubEnv('TZ') instead of process.env so no @types/node dependency is needed.
+
+## Final verification
+- [process] `docker compose down -v` + rebuild (equivalent of `make reset`, db+api only): health 500 people; §3 numbers match on the fresh seed; `go test ./...` passes in the rebuilt api image; `npm test` 26/26 and `tsc --noEmit` clean.
+- [process] Not done: a look in a real browser. Chrome automation was unavailable, and port 3000 was held by an unrelated local stack, so the UI was checked by rendering the real components in jsdom against the live API (see Web entries). Bogdan to do the by-eye pass on http://localhost:3000 before submitting.
+
+## Deferred
+- [api] Pagination (keyset on name,id) and row virtualisation for thousands of people; a GiST index on daterange(start_date, end_date) for the range filter (the current btree on (start_date, end_date) only helps the start_date side).
+- [api] Effective-dated capacity (history table) so edits don't rewrite past weeks.
+- [data] Holidays / per-person working days.
+- [web] Back/forward browser history through ranges (replaceState only); re-applying confirmed saves to a range load that was in flight during the save.
