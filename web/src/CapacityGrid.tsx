@@ -15,7 +15,11 @@ export function CapacityGrid({ from, to }: Props) {
   const { state, reload } = useCapacity(from, to)
 
   if (state.status === 'loading') {
-    return <p className="status" role="status">Loading capacity…</p>
+    return (
+      <p className="status" role="status">
+        Loading capacity…
+      </p>
+    )
   }
 
   if (state.status === 'error') {
@@ -35,33 +39,40 @@ export function CapacityGrid({ from, to }: Props) {
   }
 
   return (
-    <div className="grid-scroll">
-      <table className="grid">
-        <thead>
-          <tr>
-            <th scope="col">Person</th>
-            <th scope="col">Weekly hours</th>
-            {weeks.map((week) => (
-              <th scope="col" key={week}>
-                Week of {formatWeekLabel(week)}
-              </th>
-            ))}
-          </tr>
-          <OverSummaryRow weeks={weeks} people={people} />
-        </thead>
-        <tbody>
-          {people.map((person) => (
-            <tr key={person.id}>
-              <th scope="row">{person.name}</th>
-              <td>{formatHours(person.weeklyHours)}</td>
-              {person.allocated.map((hours, index) => (
-                <HoursCell key={weeks[index]} allocated={hours} capacity={person.weeklyHours} />
+    <>
+      {/* The API widens the range to whole Mon–Sun weeks; say what we actually show. */}
+      <p className="range">
+        Showing {weeks.length} {weeks.length === 1 ? 'week' : 'weeks'}: Mon{' '}
+        {formatWeekLabel(state.data.from)} – Sun {formatWeekLabel(state.data.to)}
+      </p>
+      <div className="grid-scroll">
+        <table className="grid">
+          <thead>
+            <tr>
+              <th scope="col">Person</th>
+              <th scope="col">Weekly hours</th>
+              {weeks.map((week) => (
+                <th scope="col" key={week}>
+                  Week of {formatWeekLabel(week)}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            <OverSummaryRow weeks={weeks} people={people} />
+          </thead>
+          <tbody>
+            {people.map((person) => (
+              <tr key={person.id}>
+                <th scope="row">{person.name}</th>
+                <td>{formatHours(person.weeklyHours)}</td>
+                {person.allocated.map((hours, index) => (
+                  <HoursCell key={weeks[index]} allocated={hours} capacity={person.weeklyHours} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }
 

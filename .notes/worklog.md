@@ -44,3 +44,6 @@ left unfinished. Append as you go; a line or two per entry is right.
 - [web] useCapacity aborts the previous request when the range changes, so a slow old response can't overwrite a newer one.
 - [web] Verified by rendering CapacityGrid in jsdom against the live API response (Chrome extension unavailable): Ana 40/40 (full), Dee 45/40 +5 over, Eli 20/0 +20 over, 502 rows (2 header + 500 people). Summary: 39 people over wk 29 Dec, 15 wk 5 Jan, 0 wk 12 Jan.
 - [process] Dev env hiccups: web container died on a transient npm DNS error; port 3000 is held by an unrelated local stack, so dev-checked on a one-off web container on :3001; our db/api containers stopped once mid-session for an unknown reason and were restarted.
+- [web] Range lives in App.tsx and in the URL via history.replaceState — refresh/shared link keep it; replaceState rather than pushState so arrow clicks don't flood browser history (back-button navigation through ranges deferred). Broken/hand-edited URL falls back to the default range instead of erroring.
+- [web] Moving From past To (or To before From) drags the other end along, instead of an invalid-range error state.
+- [web] Verified in jsdom against live API: 5 Jan → Prev → 29 Dec → Prev → 22 Dec 2025 (fetches and ?from=&to= follow), caption shows the snapped Mon–Sun weeks; From = 2026-02-01 (a Sunday) → week of 26 Jan.
