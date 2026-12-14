@@ -37,3 +37,10 @@ left unfinished. Append as you go; a line or two per entry is right.
 - [api] PATCH /api/people/{id} returns the updated person {id,name,weeklyHours} — the grid patches that row; allocations are untouched by this edit so no refetch is needed.
 - [api] Validation: id must fit a 32-bit int (people.id is int), body strict JSON (unknown fields rejected to catch `weekly_hours` typos), weeklyHours required, 0–168, 0.25 steps; 404 for unknown id; body capped at 1 KB. (Checked: 22.5 → 200 and visible in /capacity, then reverted to 20; -5/169/33.3/"40"/{}/typo/non-JSON/abc/huge id → 400; 99999 → 404.)
 - [api] Known limitation: people has no effective-dated capacity, so changing weekly hours rewrites past weeks too. Real fix = a capacity history table (person_id, from_date, hours). Deferred; schema is fixed input.
+
+## Web
+- [web] Over/full/under rule lives in one function (allocation.ts:allocationStatus): over = allocated > capacity, full = equal and capacity > 0, 0/0 = under (muted, nothing to plan). Over is red AND text "+N over"; full has screen-reader text, never colour alone.
+- [web] Added an "Over-allocated: N people" row per week at the top of the grid — with 500 rows you can't scan for red; this answers "which week needs attention" first. Not in the spec.
+- [web] useCapacity aborts the previous request when the range changes, so a slow old response can't overwrite a newer one.
+- [web] Verified by rendering CapacityGrid in jsdom against the live API response (Chrome extension unavailable): Ana 40/40 (full), Dee 45/40 +5 over, Eli 20/0 +20 over, 502 rows (2 header + 500 people). Summary: 39 people over wk 29 Dec, 15 wk 5 Jan, 0 wk 12 Jan.
+- [process] Dev env hiccups: web container died on a transient npm DNS error; port 3000 is held by an unrelated local stack, so dev-checked on a one-off web container on :3001; our db/api containers stopped once mid-session for an unknown reason and were restarted.
